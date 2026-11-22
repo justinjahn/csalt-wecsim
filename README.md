@@ -10,18 +10,67 @@ electrochemical cages; tiles are joined by ball-and-socket corners.
 | `TileCase/` | One tile with a vertical tether + spool (generator = PTO damper). Damping sweeps, buoyancy-limited power. |
 | `ChainCase/` | A chain of tiles: corner tile (spool + float) + interior tiles joined by ball-and-socket hinges. Joint bend and force. |
 
-## What you need installed
-- MATLAB **R2026b** (or a recent release) with Simulink, Simscape, Simscape Multibody
-  - R2026b: also install the **MATLAB Support for OpenJDK** add-on (needed for the animation window)
-- **WEC-Sim 7.1** – `git clone https://github.com/WEC-Sim/WEC-Sim` into `~/Documents/WEC-Sim` (needs Git LFS)
-- **Python 3.12** + **Capytaine 3.0** – `python3.12 -m pip install capytaine`
+## Setup – Mac
+1. **MATLAB** (same release as the team, currently **R2026b**) with Simulink, Simscape, Simscape Multibody.
+   R2026b: also install the **MATLAB Support for OpenJDK** add-on (Home → Add-Ons) for the animation window.
+2. **Homebrew** (brew.sh), then in Terminal:
+   ```
+   brew install git git-lfs gh python@3.12
+   git lfs install
+   python3.12 -m pip install capytaine
+   ```
+3. **WEC-Sim 7.1**:
+   ```
+   cd ~/Documents
+   git clone https://github.com/WEC-Sim/WEC-Sim
+   ```
+4. **This repo**: `gh auth login` (GitHub.com → HTTPS → web browser), then
+   `gh repo clone justinjahn/csalt-wecsim ~/Documents/csalt-wecsim`
+   (or GitHub Desktop → File → Clone repository)
 
 Every MATLAB session:
 ```matlab
 cd ~/Documents/WEC-Sim
 addWecSimSource
-cd <path to this repo>/TileCase      % or ChainCase
+cd ~/Documents/csalt-wecsim/TileCase      % or ChainCase
 ```
+Capytaine (Terminal): `python3.12 tile.py` / `python3.12 chain.py`
+
+## Setup – Windows
+1. **MATLAB** – same as Mac (same release + OpenJDK add-on if R2026b).
+2. **Git for Windows** from git-scm.com (includes Git LFS; keep the default options),
+   then in **Git Bash** or PowerShell: `git lfs install`
+3. **GitHub Desktop** from desktop.github.com (easiest way to pull/commit/push on Windows),
+   or the GitHub CLI: `winget install GitHub.cli`
+4. **Python 3.12** from python.org – during install, tick **"Add python.exe to PATH"**. Then in PowerShell:
+   ```
+   py -3.12 -m pip install capytaine
+   ```
+5. **WEC-Sim 7.1** – in Git Bash or PowerShell:
+   ```
+   cd ~/Documents
+   git clone https://github.com/WEC-Sim/WEC-Sim
+   ```
+6. **This repo** – GitHub Desktop → File → Clone repository → `justinjahn/csalt-wecsim`,
+   saved to `Documents\csalt-wecsim`
+
+Every MATLAB session (Windows MATLAB does not understand `~`; use full paths):
+```matlab
+cd('C:\Users\YOURNAME\Documents\WEC-Sim')
+addWecSimSource
+cd('C:\Users\YOURNAME\Documents\csalt-wecsim\TileCase')      % or ChainCase
+```
+Capytaine (PowerShell, from the case folder): `py -3.12 tile.py` / `py -3.12 chain.py`
+
+**Windows notes**
+- Don't put the repo inside a OneDrive-synced folder if you can avoid it – syncing can lock files mid-simulation.
+- Line endings are handled automatically by `.gitattributes`; don't change Git's `core.autocrlf` setting.
+- Everything inside the scripts uses paths that work on both Mac and Windows.
+
+## Using Git from MATLAB (optional, either OS)
+In the Current Folder panel, right-click inside the repo → **Source Control** → Pull / Commit / Push.
+On first push MATLAB asks for a password: use a GitHub **personal access token**
+(github.com → Settings → Developer settings → Personal access tokens), not your account password.
 
 ## Running a case
 | You changed... | Do this |
