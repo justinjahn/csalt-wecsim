@@ -1,0 +1,14 @@
+*.nc
+*.h5
+hydroData/
+geometry/
+output/
+slprj/
+*.slxc
+*.png
+*.log
+*.asv
+.DS_Store
+Thumbs.db
+__pycache__/
+mcrMat/

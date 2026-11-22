@@ -1,0 +1,46 @@
+%% Coral Lattice - chain of NT tiles: corner tile (spool + float) + interior tiles,
+%% joined by ball-and-socket corners (free hinges along each shared edge)
+tileParams;
+
+%% Simulation
+simu = simulationClass();
+simu.simMechanicsFile = 'chain.slx';
+simu.mode = 'normal';
+simu.explorer = 'off';
+simu.startTime = 0;
+simu.rampTime = 50;
+simu.endTime = 200;
+simu.solver = 'ode4';
+simu.dt = 0.005;
+simu.rho = rho;
+
+%% Waves - travel along +x (along the chain)
+waves = waveClass('irregular');
+waves.height = 1.6;
+waves.period = 6.5;
+waves.spectrumType = 'PM';
+
+%% Bodies (tile 1 = corner tile)
+for i = 1:NT
+    if i == 1, m = MASS_CORNER; h = H_CORNER; else, m = MASS; h = H; end
+    body(i) = bodyClass('hydroData/chain.h5');
+    body(i).geometryFile = sprintf('geometry/tile%d.stl', i);
+    body(i).mass = 'equilibrium';
+    body(i).inertia = [m*(L^2+h^2)/12, m*(L^2+h^2)/12, m*2*L^2/12];
+    body(i).nonlinearHydro = 0;   % linear (stable); set 2 later to confirm
+end
+
+%% PTO 1 - spool on the corner tile (vertical tether to seabed)
+pto(1) = ptoClass('Spool');
+pto(1).stiffness = 0;
+pto(1).damping = C_GEN;
+pto(1).location = [0 0 0];
+
+%% PTOs 2..NT - ball-and-socket connections between neighbouring tiles
+% Two corner ball joints on each shared edge act as a free hinge (bending about y).
+for j = 1:NT-1
+    pto(j+1) = ptoClass(sprintf('Joint%d', j));
+    pto(j+1).stiffness = K_CONN;
+    pto(j+1).damping = C_CONN;
+    pto(j+1).location = [(j-1)*(L+GAP) + (L+GAP)/2, 0, 0];
+end
