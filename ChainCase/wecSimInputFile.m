@@ -16,8 +16,8 @@ simu.rho = rho;
 
 %% Waves - travel along +x (along the chain)
 waves = waveClass('irregular');
-waves.height = 0.5;
-waves.period = 4.5;
+waves.height = 1.6;
+waves.period = 6.5;
 waves.spectrumType = 'PM';
 
 %% Bodies (tile 1 = corner tile)
