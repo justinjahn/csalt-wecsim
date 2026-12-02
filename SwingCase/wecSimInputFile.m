@@ -76,7 +76,9 @@ mooring(2).matrix.damping(1:3,1:3) = C_GEN*(e1'*e1);
 mooring(1).matrix.stiffness(2,2) = K_SWING;
 
 % team geometry inertia: foam tube mass at the rim (interior ~1.75, corner ~1.8 kg*m^2)
-for b = 2:3, body(b).inertia = [1.75 1.75 3.5]; end
-body(1).inertia = [1.8 1.8 3.6]; body(4).inertia = [1.8 1.8 3.6];
+for b = 2:3, body(b).inertia = [1.56 1.56 3.1]; end
+body(1).inertia = [1.6 1.6 3.2]; body(4).inertia = [1.6 1.6 3.2];
 
 body(1).mass = MASS_CORNER;   % corner tile incl. any added foam
+
+waves.phaseSeed = 1;   % fixed wave sequence so runs are directly comparable
