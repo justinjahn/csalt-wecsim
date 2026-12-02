@@ -74,3 +74,7 @@ mooring(2).matrix.stiffness(1:3,1:3) = K_SWING*(p1'*p1);
 mooring(2).matrix.stiffness(2,2) = K_SWING;   % sideways (out-of-plane) swing
 mooring(2).matrix.damping(1:3,1:3) = C_GEN*(e1'*e1);
 mooring(1).matrix.stiffness(2,2) = K_SWING;
+
+% team geometry inertia: foam tube mass at the rim (interior ~1.75, corner ~1.8 kg*m^2)
+for b = 2:3, body(b).inertia = [1.75 1.75 3.5]; end
+body(1).inertia = [1.8 1.8 3.6]; body(4).inertia = [1.8 1.8 3.6];

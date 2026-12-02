@@ -5,7 +5,7 @@ L     = 0.762;   % tile side (m) = 2.5 ft. Panel 1.7 x 1.13 ft = 0.518 x 0.344 m
 MASS = 21.1;    % interior tile (kg): 12.9 assembled tile (team est. 28.4 lbf) + 8.2 foam (64 L @ 8 lb/ft^3)
 H = 0.110;  % effective buoyant thickness (m): ~10 cm collar (20.8 L) + plate (7.4 L)
                  % equivalent to a 3.75 cm solid slab -> ~136 N reserve buoyancy
-GAP   = 0.10;    % spacing set by the pinned link bars (m) - estimate
+GAP = 0.408;   % team geometry: 15 cm foam tube outside 0.762 m plate -> 1.07 m tile + 0.10 m link gap = 1.17 m pitch    % spacing set by the pinned link bars (m) - estimate
 NT    = 4;       % tiles in the chain
 
 SPOOL_MASS = 5.9;    % spool box 5.5 + solar panel 0.38 (kg), corner tile only
