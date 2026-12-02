@@ -1,0 +1,2 @@
+nTiles,tileMass_kg,connStiff,genDamping,cornerFloat_L,Hs_m,Tp_s,spoolPower_payout_W,spoolPeakPull_N,cornerReserve_N,feasible,maxBend_deg,maxBendJoint,maxJointForce_N,maxForceJoint
+4,10.9,0,80,0,1.6,6.5,11.5423421859597,110.959811383101,118.3602481785,1,47.6109187848574,2,127.625683630687,1

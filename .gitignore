@@ -12,3 +12,6 @@ slprj/
 Thumbs.db
 __pycache__/
 mcrMat/
+!results/
+!results/*.png
+*_output.mat

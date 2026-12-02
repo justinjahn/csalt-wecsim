@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSalt WEC-Sim workflow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: a field notebook for the team: practical, calm, quick to scan
+   IDEA: a lab bench card file: flip a card for its job, then a command drawer you copy from
+   PICTURE: the six-stage card pipeline itself, at the top
+   COLOUR and TYPE: deep sea navy, sand, reef teal, coral accent; Space Grotesk, Inter, JetBrains Mono
+   LAYOUT: stage rows of cards, then command groups in two columns, stacking on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F3EE,#0E1B22);--paper:light-dark(#FCFBF8,#14262F);--paper2:light-dark(#EEEBE3,#1A303B);
+--ink:light-dark(#14212A,#E8EEF0);--soft:light-dark(#4A5864,#A9BCC4);--line:light-dark(#DCD6C8,#27414D);
+--teal:light-dark(#0F766E,#5FD3C6);--purple:light-dark(#5B52C2,#A9A2F0);--grey:light-dark(#7A776E,#9E9B92);--coral:light-dark(#C2502E,#F08B69);
+--code:light-dark(#0E2A38,#081218);--codeink:#E6F2F0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:18px;line-height:1.25}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--soft);max-width:68ch;margin:10px 0 0}
+nav.scroll{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a,button{font:600 14px/1 Inter,Arial,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:12px 16px;text-decoration:none;cursor:pointer;min-height:44px}
+nav a:hover,button:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0 8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-left:auto}
+.legend span{border-left:4px solid;padding-left:6px}
+.stage{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-top:10px}
+.stage .lab{font:600 14px/1.35 'Space Grotesk',Arial,sans-serif;color:var(--soft);padding-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.step{margin:8px 0 0 166px;font-size:13px;color:var(--soft)}
+.card{perspective:1100px;height:250px;padding:0;border:0;background:none;border-radius:14px;text-align:left;color:inherit;font:inherit}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+@media(prefers-reduced-motion:no-preference){.inner{transition:transform .55s cubic-bezier(.3,.7,.2,1)}}
+.card.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper);overflow:hidden}
+.face::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--k)}
+.back{transform:rotateY(180deg);background:var(--paper2)}
+.kind{display:inline-block;font-size:12px;color:var(--soft);margin:4px 0 10px}
+.nm{font:600 17px/1.25 'JetBrains Mono',monospace;margin:0 0 8px;overflow-wrap:anywhere}
+.one{color:var(--soft);font-size:15px;margin:0}
+.hint{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--soft)}
+.back p{font-size:13.5px;line-height:1.45;margin:4px 0 8px}
+.back b{font-weight:600;color:var(--k)}
+code{font:13px 'JetBrains Mono',monospace;background:var(--paper);border:1px solid var(--line);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.cmds{background:var(--paper2)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px;margin-top:22px}
+.grp{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grp>p{color:var(--soft);font-size:14px;margin:6px 0 4px}
+.cmd{margin-top:14px}
+.cmd .top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.where{font:600 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.w-t{background:#0F766E}.w-m{background:#5B52C2}.w-g{background:#B4482B}
+.what{font-size:14px;font-weight:600}
+.copy{margin-left:auto;padding:8px 14px;min-height:36px;font-size:13px}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;font:13.5px/1.55 'JetBrains Mono',monospace;overflow-x:auto;white-space:pre}
+.note{font-size:13px;color:var(--soft);margin:6px 0 0}
+footer{color:var(--soft);font-size:13px}
+@media(max-width:700px){.stage{grid-template-columns:1fr;gap:6px}.stage .lab{padding-top:0}.step{margin-left:0}.legend{margin-left:0}}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>CSalt WEC-Sim workflow, and every command you need</h1>
+<p class="lede">Coral Lattice ChainCase. Flip a card to see what a file or command is for, how you run it and where it fits. Then copy commands straight from the drawer below.</p>
+<nav class="scroll"><a href="#workflow">Workflow cards</a><a href="#commands">Command drawer</a></nav>
+</div></header>
+
+<section class="band" id="workflow" style="padding-top:0"><div class="wrap">
+<div class="tools"><button id="all">Flip all</button><button id="none">Reset</button>
+<div class="legend"><span style="border-color:var(--teal)">Terminal</span><span style="border-color:var(--purple)">MATLAB</span><span style="border-color:var(--grey)">File</span><span style="border-color:var(--coral)">Git</span></div></div>
+<div id="stages"></div>
+</div></section>
+
+<section class="band cmds" id="commands"><div class="wrap">
+<h2>Command drawer</h2>
+<p class="lede">Purple tags run in the MATLAB Command Window (<code>&gt;&gt;</code>). Teal tags run in Terminal (<code>justinahn@… %</code>). Paths assume the repo at <code>~/Documents/csalt-wecsim</code>.</p>
+<div class="groups" id="groups"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Built for the CSalt tile lattice and anchoring subteam. Numbers in comments match the current Onshape design and are estimates until the team confirms masses.</div></footer>
+
+<script>{
+const K={t:'var(--teal)',m:'var(--purple)',f:'var(--grey)',g:'var(--coral)'};
+const S=[
+['0 · Every session',[
+['m','MATLAB · runs itself','startup.m','Gets MATLAB ready the moment it opens.','Loads WEC-Sim onto MATLAB’s path, opens the repo folder and points MATLAB at your Python.','Nothing to type: it lives in <code>Documents/MATLAB</code> and runs at launch. Edit with <code>edit startup</code>.','Replaces <code>addWecSimSource</code>, so every other command just works.'],
+['g','Git · Terminal, MATLAB or Desktop','git pull / push','Keeps your folder in sync with the team’s repo.','Pull brings in teammates’ changes; add, commit and push share yours on <code>csalt-wecsim</code>.','GitHub Desktop buttons, Terminal <code>git pull</code>, or <code>!git pull</code> in MATLAB.','First thing each session, last thing when done. One person per <code>.slx</code> at a time.']]],
+['1 · Describe',[
+['f','File · settings','tileParams.m','The one place for tile size, mass, spacing and generator setting.','Holds L, MASS, H, GAP, NT, SPOOL_MASS, FLOAT_VOL, C_GEN and K_CONN.','Edit the numbers and save. Python and every MATLAB script read it.','Change a tile here, then rerun <code>chain.py</code> → <code>setupChain</code> → <code>wecSim</code>.']]],
+['2 · Water physics',[
+['t','Terminal · Python + Capytaine','chain.py','Works out how waves push on each tile shape.','Builds each tile’s underwater shape at its spot in the chain and solves ~260 wave problems per tile.','<code>python3.12 chain.py</code> in Terminal, or with the full path from MATLAB. About 30 s.','The BEM step. Rerun only when the tile changes.'],
+['f','File · generated','tile1.nc … tile4.nc','Capytaine’s results, one per tile.','Wave push, added mass and radiation damping at 60 wave periods.','Never opened by hand: <code>setupChain</code> reads them.','Not on GitHub; everyone regenerates them.']]],
+['3 · Convert',[
+['m','MATLAB · script','setupChain.m','Turns Capytaine output into the file WEC-Sim reads.','Reads each .nc, fills in buoyancy by hand, writes tile shapes, merges all tiles and builds impulse responses.','<code>setupChain</code> in the ChainCase folder. Prints each tile’s mass and spare buoyancy.','The bridge between Python and WEC-Sim.'],
+['f','File · generated','chain.h5 + tileN.stl','Hydro data for all tiles, plus their 3D shapes.','<code>hydroData/chain.h5</code> holds body1 to body4; <code>geometry/tileN.stl</code> is each tile’s box.','Read by <code>wecSim</code> through <code>bodyClass</code>.','The STLs drive the animation and full-buoyancy mode.']]],
+['4 · Simulate',[
+['f','File · settings','wecSimInputFile.m','The run’s recipe: waves, time step, tiles, spool, links.','Sets <code>waves</code> (Hs, Tp), <code>simu</code> (dt, length), <code>body(i)</code> and <code>pto(i)</code>.','Edit and save. A list such as <code>[50 200]</code> needs <code>wecSimMCR</code>.','Wave or damping changes need only <code>wecSim</code>.'],
+['f','File · Simulink','chain.slx','The block diagram: what connects to what.','Seabed → spool (pto 1) → tile 1 → link (pto 2) → tile 2 → and so on.','Built once by dragging WEC-Sim blocks; names must match <code>body(n)</code> and <code>pto(n)</code>.','Binary: one editor at a time. Never press its Run button.'],
+['m','MATLAB · command','wecSim','Runs the simulation, 0.005 s at a time.','Makes the waves, then loops 40,000 times: water forces → spool and link forces → move tiles.','<code>wecSim</code> for one case, <code>wecSimMCR</code> for a sweep. 3 to 10 minutes.','The virtual wave tank itself.']]],
+['5 · Results',[
+['f','File · runs itself','userDefinedFunctions.m','Boils each run down to the numbers that matter.','Spool power while paying out, peak pull against the buoyancy limit, bend and force at each link.','Runs after every <code>wecSim</code> and prints the <code>&gt;&gt;</code> summary lines.','Turns 40,000 steps into one row.'],
+['f','File · results log','chainResults.csv','One row per run, growing as you go.','Every run’s settings and results side by side.','<code>readtable</code> in MATLAB, or open in Excel. Rename before a new sweep.','Your evidence for design review slides.'],
+['m','MATLAB · workspace','output','The full second-by-second history of the last run.','Positions, velocities and forces of every tile and PTO over time.','<code>output.plotResponse(1,3)</code> plots tile 1 heave; <code>output.ptos(1)</code> is the spool.','For plots and digging deeper. Replaced each run.']]]];
+document.getElementById('stages').innerHTML=S.map((s,i)=>`${i?`<p class="step">↓</p>`:''}<div class="stage"><div class="lab">${s[0]}</div><div class="cards">${s[1].map(c=>`<button class="card" style="--k:${K[c[0]]}" aria-pressed="false" aria-label="${c[2]}: flip for details"><div class="inner"><div class="face"><span class="kind">${c[1]}</span><p class="nm">${c[2]}</p><p class="one">${c[3]}</p><span class="hint">Click to flip</span></div><div class="face back"><p><b>Purpose</b> ${c[4]}</p><p><b>How</b> ${c[5]}</p><p><b>Big picture</b> ${c[6]}</p></div></div></button>`).join('')}</div></div>`).join('');
+const PY='/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12';
+const G=[
+['Start a session','Open MATLAB from the Dock (not Terminal), then:',[
+['g','Get teammates’ changes (MATLAB)','!git pull'],
+['t','Or in Terminal','cd ~/Documents/csalt-wecsim\ngit pull'],
+['m','Go to a case','cd ~/Documents/csalt-wecsim/ChainCase      % or TileCase'],
+['m','If WEC-Sim isn’t loaded (no startup.m)','cd ~/Documents/WEC-Sim\naddWecSimSource\ncd ~/Documents/csalt-wecsim/ChainCase']]],
+['Changed the tile (tileParams.m)','Size, mass, collar, spacing or number of tiles: rerun all three steps.',[
+['m','Edit the settings','edit tileParams'],
+['t','Capytaine in Terminal','cd ~/Documents/csalt-wecsim/ChainCase\npython3.12 chain.py'],
+['m','Or Capytaine from MATLAB','!'+PY+' chain.py'],
+['m','Convert, then simulate','setupChain\nwecSim']]],
+['Changed waves or generator','Anything in wecSimInputFile.m: no Python needed.',[
+['m','Edit and run one case','edit wecSimInputFile\nwecSim'],
+['m','Sweep a list, e.g. pto(1).damping = [50 100 200 400];','if isfile(\'chainResults.csv\'), movefile(\'chainResults.csv\',\'chainResults_old.csv\'); end\nwecSimMCR'],
+['m','Corner float for ~25 W (in tileParams.m)','FLOAT_VOL  = 0.026;      % ~15 cm collar on corner tiles']]],
+['Read the results','Printed after each run, and logged to CSV.',[
+['m','All runs as a table','R = readtable(\'chainResults.csv\')'],
+['m','Corner tile heave, last run','output.plotResponse(1,3)'],
+['m','Spool power by hand (W, after ramp)','t = output.ptos(1).time;\nmean(-output.ptos(1).powerInternalMechanics(t>100,3))'],
+['m','Single-tile sweep plot (TileCase)','plotSweep']]],
+['Save and share','Add picks changes, commit labels them, push sends them.',[
+['m','See what changed','!git status'],
+['m','Add, commit, push (MATLAB)','!git add -A\n!git commit -m "Describe what you changed"\n!git push'],
+['t','Same in Terminal','cd ~/Documents/csalt-wecsim\ngit add -A\ngit commit -m "Describe what you changed"\ngit push']]],
+['Fixes','For the errors we’ve already met.',[
+['m','“Unrecognized function wecSim / readCAPYTAINE”','cd ~/Documents/WEC-Sim\naddWecSimSource\ncd ~/Documents/csalt-wecsim/ChainCase'],
+['t','“No module named capytaine”','python3.12 -m pip install capytaine'],
+['m','“not finite” / simulation blows up (in wecSimInputFile.m)','simu.dt = 0.005;\nbody(i).nonlinearHydro = 0;'],
+['m','“Damper Constant requires a scalar”','wecSimMCR      % a setting is a list; or change it to one value'],
+['m','Figures frozen or stuck','close all force'],
+['m','Animation window won’t open (should print 1)','usejava(\'jvm\')'],
+['m','Check the startup worked','pwd\nwhich wecSim']]]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W={t:['w-t','Terminal'],m:['w-m','MATLAB'],g:['w-g','Git · MATLAB']};
+document.getElementById('groups').innerHTML=G.map(g=>`<div class="grp"><h3>${g[0]}</h3><p>${g[1]}</p>${g[2].map(c=>`<div class="cmd"><div class="top"><span class="where ${W[c[0]][0]}">${W[c[0]][1]}</span><span class="what">${esc(c[1])}</span><button class="copy">Copy</button></div><pre>${esc(c[2])}</pre></div>`).join('')}</div>`).join('');
+const cards=[...document.querySelectorAll('.card')];
+const set=(c,on)=>{c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)};
+cards.forEach(c=>c.addEventListener('click',()=>set(c,!c.classList.contains('on'))));
+document.getElementById('all').addEventListener('click',()=>cards.forEach(c=>set(c,true)));
+document.getElementById('none').addEventListener('click',()=>cards.forEach(c=>set(c,false)));
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+const pre=b.closest('.cmd').querySelector('pre');
+try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied';}
+catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Cmd+C';}
+setTimeout(()=>b.textContent='Copy',1800);}));
+}</script></body></html>

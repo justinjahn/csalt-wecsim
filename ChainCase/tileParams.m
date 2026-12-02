@@ -9,9 +9,9 @@ GAP   = 0.10;    % spacing set by the pinned link bars (m) - estimate
 NT    = 4;       % tiles in the chain
 
 SPOOL_MASS = 5.9;    % spool box 5.5 + solar panel 0.38 (kg), corner tile only
-FLOAT_VOL  = 0;      % extra corner buoyancy (m^3): 0 = as drawn; 0.026 = ~15 cm collar (~25 W)
+FLOAT_VOL  = 0;      % as drawn
 
-C_GEN  = 80;     % generator damping (N*s/m) ~ peak pull 100 N
+C_GEN  = 80;     % ~100 N peak pull
 K_CONN = 0;      % connector bending stiffness (N*m/rad); ball-and-socket = 0 (free hinge)
 C_CONN = 1;      % connector damping (N*m*s/rad) - small joint friction
 
