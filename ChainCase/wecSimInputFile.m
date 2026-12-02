@@ -44,3 +44,8 @@ for j = 1:NT-1
     pto(j+1).damping = C_CONN;
     pto(j+1).location = [(j-1)*(L+GAP) + (L+GAP)/2, 0, 0];
 end
+
+% ---- angled tether (anchor offset outward in -x) ----
+TETHER_DEG = 90;   % angle from horizontal; 90 = vertical
+pto(1).orientation.z = [-cosd(TETHER_DEG) 0 sind(TETHER_DEG)];
+pto(1).orientation.y = [0 1 0];
