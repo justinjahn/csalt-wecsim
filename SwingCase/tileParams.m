@@ -16,5 +16,5 @@ K_CONN = 0;      % connector bending stiffness (N*m/rad); ball-and-socket = 0 (f
 C_CONN = 1;      % connector damping (N*m*s/rad) - small joint friction
 
 rho = 1025; g = 9.81;
-MASS_CORNER = MASS + SPOOL_MASS + 50*FLOAT_VOL;   % foam ~50 kg/m^3
+MASS_CORNER = MASS + SPOOL_MASS + 128*FLOAT_VOL;   % foam ~50 kg/m^3
 H_CORNER    = H + FLOAT_VOL/L^2;
